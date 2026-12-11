@@ -7,12 +7,17 @@
 注意：临时产物目录建在当前工作区内（前缀 .manim_check_，用完自动删除）。
 不要用系统临时目录——Windows 上 MiKTeX 的 dvisvgm 跨盘转换会静默失败
 （cwd 与 dvi 不同盘时退出码 -4、无任何报错输出，2026-09-02 实机抓获）。
+目录用 os.makedirs 默认权限创建、不走 tempfile：受限令牌下 tempfile 的
+mkdir(mode=0o700) 会写出连自己都读不了的目录（2026-12-10 抓获），
+清理一律 ignore_errors，绝不把渲染成功误报成失败。
 """
 
+import os
 import re
+import shutil
 import subprocess
 import sys
-import tempfile
+import uuid
 from pathlib import Path
 
 
@@ -27,7 +32,9 @@ def main():
         print(f"RENDER_FAILED: 文件不存在 {file}")
         return 2
 
-    with tempfile.TemporaryDirectory(prefix=".manim_check_", dir=".") as media:
+    media = os.path.join(".", f".manim_check_{uuid.uuid4().hex[:8]}")
+    os.makedirs(media)  # 默认权限，绕开 tempfile 的 mode=0o700
+    try:
         cmd = [sys.executable, "-m", "manim", "-ql", "--disable_caching",
                "--media_dir", media, file, scene]
         try:
@@ -38,6 +45,9 @@ def main():
             print("RENDER_FAILED: 渲染超时（超过 600 秒）")
             return 1
         log = (proc.stdout or "") + "\n" + (proc.stderr or "")
+    finally:
+        # 清理失败不许掩盖渲染结论（见文件头 2026-12-10 说明）
+        shutil.rmtree(media, ignore_errors=True)
 
     # manim 的报错走 stderr；渲染成功标志是 "Rendered" 或文件产物
     failed = (proc.returncode != 0
