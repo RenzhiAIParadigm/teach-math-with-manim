@@ -91,5 +91,6 @@
 ## 渲染命令
 
 - 验证：`manim -ql --disable_caching file.py SceneName`（480p，快）
-- 出片：`manim -pqh file.py SceneName`（1080p60）
+- 出片：`manim -pqh file.py SceneName`（1080p60，渲染完自动打开播放器——**给人看的终端才用**）
+- 无人值守出片（后台任务 / 脚本 / CI）：`manim -qh file.py SceneName`，去掉 `-p`
 - 调试：`manim -qh -n 0,3 file.py SceneName`（分段）、`-s`（只渲末帧）

@@ -19,7 +19,7 @@ description: 生成规范、可渲染、有教学设计的 Manim 社区版（Man
 2. **模板优先**：先到 `templates/` 找最接近的骨架改写，不从零写。六个骨架覆盖教学动画的公共结构：教学场景五件套、函数图像、推导链、几何证明、数轴操作、格阵计数。
 3. **API 探测**：白名单之外的 API，动笔前先跑 `python scripts/api_probe.py <名字>` 确认它在当前版本真实存在、签名是什么；探测不到就换白名单内的组合，**禁止凭印象写 API**。
 4. **写代码**：语义命名（`compare_color` 而非 `c1`）；单场景单文件；中文一律显式指定字体（Windows `Microsoft YaHei` / macOS `PingFang SC` / Linux `Noto Sans CJK SC`）；每一句上屏文字先过安全符号表。
-5. **渲染自验证**：`python scripts/render_check.py <file.py> <SceneName>`；涉及布局密度高的画面（标签多、面板多），再用 `scripts/extract_frames.py` 抽帧检查重叠、出画、字形缺失。
+5. **渲染自验证**：`python scripts/render_check.py <file.py> <SceneName>`；涉及布局密度高的画面（标签多、面板多），再用 `scripts/extract_frames.py` 抽帧检查重叠、出画、字形缺失。有读数面板的画面必须抽**末帧**复核（面板数字会逐拍漂移，开场帧看不出来）；后台/无人值守出片用 `manim -qh`，不带 `-p`。
 6. **交付**：按下方交付契约输出，不只有代码。
 
 ## 交付契约（每次交付必须包含三项）
