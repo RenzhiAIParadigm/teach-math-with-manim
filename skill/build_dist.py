@@ -57,7 +57,8 @@ def main() -> int:
         return 0
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(expected, encoding="utf-8")
+    # 显式 \n：生成物是提交进仓库并跨平台比对的文件，不能随宿主换行风格漂移
+    OUT.write_text(expected, encoding="utf-8", newline="\n")
     print(f"已生成 {OUT}（{OUT.stat().st_size} 字节）")
     return 0
 
